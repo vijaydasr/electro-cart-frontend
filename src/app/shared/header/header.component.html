@@ -1,0 +1,144 @@
+<div class="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 flex flex-col">
+  <!-- Top Nav -->
+  <nav class="bg-slate-900 text-slate-100 border-b border-slate-800 shadow-sm sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-2">
+        <span class="text-xl">⚡</span>
+        <a
+          routerLink="/"
+          class="text-xl font-semibold tracking-tight"
+        >
+          ElectroCart
+        </a>
+      </div>
+
+      <!-- Right section -->
+      <div class="flex items-center gap-4">
+        <!-- Dark mode toggle -->
+        <button
+          type="button"
+          (click)="toggleDarkMode()"
+          class="inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 transition"
+        >
+          <span *ngIf="!isDarkMode">🌙 Dark</span>
+          <span *ngIf="isDarkMode">☀️ Light</span>
+        </button>
+
+        <!-- Auth -->
+        @if (isAuthenticated) {
+          <p class="hidden sm:block text-xs">
+            Hi <span class="font-semibold">{{ username }}</span>
+          </p>
+          <button
+            (click)="logout()"
+            class="text-xs font-medium hover:text-emerald-400 transition"
+          >
+            Logout
+          </button>
+        } @else {
+          <button
+            (click)="login()"
+            class="text-xs font-medium hover:text-emerald-400 transition"
+          >
+            Login
+          </button>
+        }
+
+        <!-- Mobile sidebar toggle -->
+        <button
+          type="button"
+          class="md:hidden inline-flex items-center justify-center rounded-md p-2 hover:bg-slate-800"
+          (click)="toggleSidebar()"
+        >
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main layout -->
+  <div class="flex flex-1 overflow-hidden">
+    <!-- Sidebar -->
+    <aside
+      class="hidden md:flex md:flex-col w-56 border-r border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur"
+    >
+      <nav class="flex-1 px-4 py-6 space-y-1 text-sm">
+        <a
+          routerLink="/"
+          routerLinkActive="bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-100"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="flex items-center gap-2 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+        >
+          <span>📦</span>
+          <span>Products</span>
+        </a>
+
+        <a
+          routerLink="/orders"
+          routerLinkActive="bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-100"
+          class="flex items-center gap-2 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+        >
+          <span>🧾</span>
+          <span>Orders</span>
+        </a>
+
+        <a
+          routerLink="/admin"
+          routerLinkActive="bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-100"
+          class="flex items-center gap-2 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+        >
+          <span>🛠</span>
+          <span>Admin</span>
+        </a>
+      </nav>
+      <div class="px-4 py-4 text-[11px] text-slate-400 dark:text-slate-500">
+        Microservices Shop · v1
+      </div>
+    </aside>
+
+    <!-- Mobile sidebar -->
+    <aside
+      class="md:hidden absolute z-30 w-full bg-slate-900 text-slate-100 border-b border-slate-800 transform transition-transform duration-200"
+      [class.-translate-y-full]="!isSidebarOpen"
+      [class.translate-y-0]="isSidebarOpen"
+    >
+      <nav class="px-4 py-4 space-y-2 text-sm">
+        <a
+          routerLink="/"
+          routerLinkActive="bg-slate-800"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="block px-3 py-2 rounded-lg hover:bg-slate-800"
+          (click)="closeSidebar()"
+        >
+          📦 Products
+        </a>
+        <a
+          routerLink="/orders"
+          routerLinkActive="bg-slate-800"
+          class="block px-3 py-2 rounded-lg hover:bg-slate-800"
+          (click)="closeSidebar()"
+        >
+          🧾 Orders
+        </a>
+        <a
+          routerLink="/admin"
+          routerLinkActive="bg-slate-800"
+          class="block px-3 py-2 rounded-lg hover:bg-slate-800"
+          (click)="closeSidebar()"
+        >
+          🛠 Admin
+        </a>
+      </nav>
+    </aside>
+
+    <!-- 🔥 Main routed content goes here -->
+    <main class="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-900">
+      <div class="max-w-6xl mx-auto px-4 py-8">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+</div>

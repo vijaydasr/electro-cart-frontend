@@ -1,0 +1,73 @@
+<!-- Backdrop -->
+<div
+  class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 animate-fadeIn"
+>
+  <!-- Modal Card -->
+  <div
+    class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl w-full max-w-lg p-6 animate-scaleIn border border-slate-200 dark:border-slate-700"
+  >
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-semibold">Add Product</h2>
+
+      <button
+        (click)="dismiss()"
+        class="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 text-xl"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="addProductForm" (ngSubmit)="onSubmit()" class="space-y-4">
+      <!-- SKU -->
+      <div>
+        <label class="text-sm font-medium">SKU Code</label>
+        <input
+          formControlName="skuCode"
+          class="w-full mt-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm shadow-sm focus:ring-emerald-500"
+        />
+      </div>
+
+      <!-- Name -->
+      <div>
+        <label class="text-sm font-medium">Name</label>
+        <input
+          formControlName="name"
+          class="w-full mt-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm shadow-sm focus:ring-emerald-500"
+        />
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label class="text-sm font-medium">Description</label>
+        <textarea
+          rows="3"
+          formControlName="description"
+          class="w-full mt-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm shadow-sm focus:ring-emerald-500"
+        ></textarea>
+      </div>
+
+      <!-- Price -->
+      <div>
+        <label class="text-sm font-medium">Price</label>
+        <input
+          type="number"
+          formControlName="price"
+          class="w-full mt-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm shadow-sm focus:ring-emerald-500"
+        />
+      </div>
+
+      <!-- Actions -->
+      <div class="flex justify-end pt-2">
+        <button
+          type="submit"
+          [disabled]="addProductForm.invalid"
+          class="rounded-full bg-emerald-600 text-white px-4 py-2 text-sm hover:bg-emerald-700 disabled:opacity-50 transition"
+        >
+          ➕ Add Product
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

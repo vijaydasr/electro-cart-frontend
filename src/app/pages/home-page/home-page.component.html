@@ -1,0 +1,216 @@
+<!-- Header row -->
+<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
+  <div>
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+      Products
+    </h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400">
+      Showing {{ filteredProducts().length }} of {{ products().length }} products
+    </p>
+  </div>
+
+  @if (productAddedSuccess()) {
+    <div
+      class="mb-4 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 animate-fadeIn"
+    >
+      <span class="text-lg">✅</span>
+      <div class="flex-1">
+        <p class="font-semibold">Product added successfully</p>
+      </div>
+      <button
+        class="text-emerald-700 hover:text-emerald-900"
+        (click)="productAddedSuccess.set(false)"
+      >
+        ✕
+      </button>
+    </div>
+  }
+
+  @if (isAuthenticated()) {
+    <button
+      (click)="openAddProductModal()"
+      class="inline-flex items-center justify-center rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 transition"
+    >
+      ＋ Create Product
+    </button>
+  }
+</div>
+
+<!-- Search + filter bar -->
+<div class="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+  <div class="relative w-full md:max-w-xs">
+    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+      🔍
+    </span>
+    <input
+      type="text"
+      (input)="onSearch($event)"
+      class="w-full rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 shadow-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+      placeholder="Search by name or SKU"
+    />
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3 text-xs">
+    <label class="text-slate-500 dark:text-slate-400">Price filter:</label>
+    <select
+      (change)="onPriceFilterChange($event)"
+      class="rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 shadow-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+    >
+      <option value="all">All</option>
+      <option value="lt5000">&lt; ₹5,000</option>
+      <option value="btw5000_10000">₹5,000 – ₹10,000</option>
+      <option value="gt10000">&gt; ₹10,000</option>
+    </select>
+  </div>
+</div>
+
+<!-- Order success / failure messages -->
+@if (orderSuccess()) {
+  <div
+    class="relative mb-4 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 animate-fadeIn"
+  >
+    <span class="mt-0.5 text-lg">✅</span>
+    <div class="flex-1">
+      <p class="font-semibold">Order placed successfully</p>
+      <p class="text-emerald-700">Thank you for your order.</p>
+    </div>
+    <button
+      (click)="dismissSuccess()"
+      class="absolute right-3 top-3 text-emerald-700 hover:text-emerald-900"
+    >
+      ✕
+    </button>
+  </div>
+} @else if (orderFailed()) {
+  <div
+    class="mb-4 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+  >
+    <span class="mt-0.5 text-lg">⚠️</span>
+    <div>
+      <p class="font-semibold">Order failed</p>
+      <p class="text-red-700">
+        Something went wrong. Please try again in a moment.
+      </p>
+
+      @if (quantityIsNull()) {
+        <p class="mt-1 text-xs font-medium uppercase tracking-wide text-red-600">
+          Quantity cannot be null
+        </p>
+      }
+    </div>
+  </div>
+}
+
+<!-- MAIN CONTENT STATES -->
+
+@if (loading()) {
+  <!-- 1) Loading skeleton -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    @for (_ of [0, 1, 2, 3, 4, 5]; track $index) {
+      <div
+        class="rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 shadow-sm animate-pulse"
+      >
+        <div class="h-4 w-32 bg-slate-200 dark:bg-slate-700 rounded mb-2"></div>
+        <div class="h-3 w-24 bg-slate-200 dark:bg-slate-700 rounded mb-4"></div>
+        <div class="h-4 w-20 bg-slate-200 dark:bg-slate-700 rounded mb-6"></div>
+
+        <div class="h-3 w-16 bg-slate-200 dark:bg-slate-700 rounded mb-2"></div>
+        <div class="h-8 w-24 bg-slate-200 dark:bg-slate-700 rounded mt-4"></div>
+      </div>
+    }
+  </div>
+} @else if (loadError()) {
+  <!-- 2) Error state -->
+  <div
+    class="mt-10 flex flex-col items-center justify-center text-center rounded-3xl border border-red-200 dark:border-red-800 bg-red-50/70 dark:bg-red-900/30 px-8 py-10 max-w-md mx-auto"
+  >
+    <div class="mb-3 text-5xl">⚠️</div>
+    <h2 class="text-lg font-semibold mb-1 text-red-800 dark:text-red-200">
+      Couldn’t load products
+    </h2>
+    <p class="text-sm text-red-700 dark:text-red-300 mb-4">
+      {{ loadError() }}
+    </p>
+    <button
+      class="inline-flex items-center justify-center rounded-full bg-red-600 px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-red-700 transition"
+      (click)="reloadProducts()"
+    >
+      <span class="mr-1 text-sm">⟳</span>
+      Try again
+    </button>
+  </div>
+} @else if (filteredProducts().length > 0) {
+  <!-- 3) Normal list -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    @for (product of filteredProducts(); track product.skuCode) {
+      <article
+        class="group flex flex-col rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 shadow-sm transition-transform transition-shadow hover:-translate-y-1 hover:shadow-lg hover:border-emerald-200/80 dark:hover:border-emerald-500/60"
+      >
+        <div class="flex-1">
+          <h2
+            class="mb-1 line-clamp-1 text-base font-semibold text-slate-900 dark:text-slate-50 group-hover:text-emerald-700 dark:group-hover:text-emerald-300"
+          >
+            {{ product.name }}
+          </h2>
+
+          <p class="mb-1 text-[11px] font-mono text-slate-400 dark:text-slate-500">
+            SKU_CODE: {{ product.skuCode }}
+          </p>
+
+          <p class="mb-4 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+            ₹ {{ product.price }}
+          </p>
+
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+            Quantity
+          </label>
+          <input
+            #quantityInput
+            type="number"
+            min="1"
+            placeholder="0"
+            class="w-24 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-100 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          />
+        </div>
+
+        <button
+          class="mt-4 inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 transition"
+          (click)="orderProduct(product, quantityInput.value)"
+        >
+          <span class="mr-1 text-base">🛒</span>
+          Order Now
+        </button>
+      </article>
+    }
+  </div>
+} @else {
+  <!-- 4) Animated empty state -->
+  <div
+    class="mt-16 flex flex-col items-center justify-center text-center rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-white/60 dark:bg-slate-900/60 px-8 py-12 animate-float"
+  >
+    <div class="mb-3 text-5xl">📭</div>
+    <h2 class="text-lg font-semibold mb-1">
+      No products match your filters
+    </h2>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">
+      Try clearing the filters or add a new product to get started.
+    </p>
+
+    @if (isAuthenticated()) {
+      <button
+        (click)="openAddProductModal()"
+        class="inline-flex items-center justify-center rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 transition"
+      >
+        ＋ Create Product
+      </button>
+    }
+  </div>
+}
+
+@if (showAddModal()) {
+  <app-add-product-modal
+    (close)="closeAddProductModal()"
+    (productCreatedEvent)="onProductAddedFromModal()"
+  />
+}
+

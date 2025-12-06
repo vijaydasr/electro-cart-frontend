@@ -1,0 +1,135 @@
+<main class="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-10">
+  <div class="w-full max-w-xl">
+
+    <!-- Back Button -->
+    <button
+      class="mb-4 inline-flex items-center text-sm font-medium text-slate-600 hover:text-emerald-700 transition"
+      (click)="goBack()"
+    >
+      <span class="mr-1 text-lg">←</span>
+      Back
+    </button>
+
+    <!-- Page header -->
+    <div class="mb-6">
+      <h2 class="text-3xl font-semibold tracking-tight text-slate-900 mb-1">
+        Add Product
+      </h2>
+      <p class="text-sm text-slate-500">
+        Create a new product with SKU, name, description and price.
+      </p>
+    </div>
+
+    <!-- Success alert -->
+    @if (productCreated) {
+      <div
+        class="mb-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+      >
+        <span class="mt-0.5 text-lg">✅</span>
+        <div>
+          <p class="font-semibold">Product created successfully</p>
+          <p class="text-emerald-700">
+            Redirecting you to home...
+          </p>
+        </div>
+      </div>
+    }
+
+    <!-- Card -->
+    <form
+      [formGroup]="addProductForm"
+      (ngSubmit)="onSubmit()"
+      class="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm space-y-5"
+    >
+      <!-- SKU Code -->
+      <div>
+        <label class="mb-1 block text-sm font-medium text-slate-700" for="skuCode">
+          SKU Code <span class="text-red-500">*</span>
+        </label>
+        <input
+          id="skuCode"
+          type="text"
+          formControlName="skuCode"
+          class="block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900
+                 shadow-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+        />
+        <div *ngIf="skuCode?.invalid && (skuCode?.dirty || skuCode?.touched)" class="mt-1 text-xs text-red-600">
+          <div *ngIf="skuCode?.errors?.['required']">SKU Code is required.</div>
+          <div *ngIf="skuCode?.errors?.['minlength']">Minimum 3 characters required.</div>
+        </div>
+      </div>
+
+      <!-- Name -->
+      <div>
+        <label class="mb-1 block text-sm font-medium text-slate-700" for="name">
+          Name <span class="text-red-500">*</span>
+        </label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          class="block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm
+                 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+        />
+        <div *ngIf="name?.invalid && (name?.dirty || name?.touched)" class="mt-1 text-xs text-red-600">
+          <div *ngIf="name?.errors?.['required']">Name is required.</div>
+          <div *ngIf="name?.errors?.['minlength']">Minimum 3 characters required.</div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label class="mb-1 block text-sm font-medium text-slate-700" for="description">
+          Description <span class="text-red-500">*</span>
+        </label>
+        <textarea
+          id="description"
+          rows="3"
+          formControlName="description"
+          class="block w-full rounded-xl border border-slate-200 px-3 py-2 text-sm shadow-sm
+                 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+        ></textarea>
+        <div *ngIf="description?.invalid && (description?.dirty || description?.touched)" class="mt-1 text-xs text-red-600">
+          <div *ngIf="description?.errors?.['required']">Description is required.</div>
+          <div *ngIf="description?.errors?.['minlength']">Minimum 10 characters required.</div>
+        </div>
+      </div>
+
+      <!-- Price -->
+      <div>
+        <label class="mb-1 block text-sm font-medium text-slate-700" for="price">
+          Price <span class="text-red-500">*</span>
+        </label>
+
+        <div class="relative">
+          <span class="absolute inset-y-0 left-3 flex items-center text-xs text-slate-400">₹</span>
+          <input
+            id="price"
+            type="number"
+            formControlName="price"
+            class="block w-full rounded-xl border border-slate-200 bg-white pl-7 pr-3 py-2 text-sm shadow-sm
+                   focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+          />
+        </div>
+
+        <div *ngIf="price?.invalid && (price?.dirty || price?.touched)" class="mt-1 text-xs text-red-600">
+          <div *ngIf="price?.errors?.['required']">Price is required.</div>
+          <div *ngIf="price?.errors?.['min']">Must be greater than 0.</div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="pt-2 flex justify-end">
+        <button
+          type="submit"
+          class="inline-flex items-center rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white
+                 shadow-sm hover:bg-emerald-700 disabled:opacity-60 transition"
+          [disabled]="addProductForm.invalid"
+        >
+          <span class="mr-1 text-base">➕</span>
+          Add Product
+        </button>
+      </div>
+    </form>
+  </div>
+</main>
