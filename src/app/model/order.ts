@@ -9,6 +9,7 @@ export interface Order {
 
 export interface UserDetails {
   emailId: string;
+  username: string;
   firstName: string;
   lastName: string;
 }

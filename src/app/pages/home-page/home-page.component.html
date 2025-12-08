@@ -26,12 +26,13 @@
     </div>
   }
 
-  @if (isAuthenticated()) {
+  @if (isAdmin()) {
     <button
+      class="inline-flex items-center justify-center rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 transition"
       (click)="openAddProductModal()"
-      class="inline-flex items-center justify-center rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 transition"
     >
-      ＋ Create Product
+      <span class="mr-1 text-lg">＋</span>
+      Create Product
     </button>
   }
 </div>
@@ -161,25 +162,37 @@
             ₹ {{ product.price }}
           </p>
 
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-            Quantity
-          </label>
-          <input
-            #quantityInput
-            type="number"
-            min="1"
-            placeholder="0"
-            class="w-24 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-100 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-          />
-        </div>
+          <!-- USER-ONLY controls (quantity + button share the SAME @if block) -->
+          @if (!isAdmin()) {
+            <div class="flex flex-col gap-3 mt-2">
 
-        <button
-          class="mt-4 inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 transition"
-          (click)="orderProduct(product, quantityInput.value)"
-        >
-          <span class="mr-1 text-base">🛒</span>
-          Order Now
-        </button>
+              <!-- Quantity -->
+              <div class="flex flex-col">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  Quantity
+                </label>
+                <input
+                  #quantityInput
+                  type="number"
+                  min="1"
+                  value="1"
+                  class="w-24 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-100 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                />
+              </div>
+
+              <!-- Order button on separate full-width row -->
+              <button
+                class="w-full inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 transition"
+                (click)="orderProduct(product, quantityInput.value)"
+              >
+                <span class="mr-1 text-base">🛒</span>
+                Order Now
+              </button>
+
+            </div>
+          }
+          <!-- no admin-specific block needed; admin just sees read-only card -->
+        </div>
       </article>
     }
   </div>

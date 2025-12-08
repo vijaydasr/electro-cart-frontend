@@ -85,6 +85,7 @@ export class HomePageComponent implements OnInit, OnDestroy {
   orderSuccess = signal(false);
   orderFailed = signal(false);
   private successTimeout: any;
+  isAdmin = signal(false);
 
   ngOnInit(): void {
     // watch auth state
@@ -93,6 +94,9 @@ export class HomePageComponent implements OnInit, OnDestroy {
 
       if (isAuthenticated) {
         this.loadProducts();
+        this.loadRolesFromToken();   // 👈 determine admin for this page
+      } else {
+        this.isAdmin.set(false);
       }
     });
 
@@ -126,6 +130,34 @@ export class HomePageComponent implements OnInit, OnDestroy {
         this.loading.set(false);
         this.loadError.set("Unable to load products. Please try again");
       }
+    });
+  }
+
+  private loadRolesFromToken() {
+    this.oidcSecurityService.getPayloadFromIdToken().subscribe(payload => {
+      this.isAdmin.set(this.hasAdminRole(payload));
+    });
+  }
+
+  private hasAdminRole(payload: any): boolean {
+    const roles: string[] = [];
+
+    if (Array.isArray(payload.role)) {
+      roles.push(...payload.role);
+    }
+    if (Array.isArray(payload.roles)) {
+      roles.push(...payload.roles);
+    }
+    if (payload.realm_access?.roles) {
+      roles.push(...payload.realm_access.roles);
+    }
+    if (payload.resource_access?.['angular-client']?.roles) {
+      roles.push(...payload.resource_access['angular-client'].roles);
+    }
+
+    return roles.some(r => {
+      const val = String(r).toLowerCase();
+      return val === 'admin' || val === 'role_admin' || val === 'warehouse_admin';
     });
   }
 
@@ -192,8 +224,9 @@ export class HomePageComponent implements OnInit, OnDestroy {
     this.oidcSecurityService.userData$.pipe(take(1)).subscribe((result) => {
       const userDetails = {
         emailId: result.userData.email,
-        firstName: result.userData.firstName,
-        lastName: result.userData.lastName,
+        username: result.userData.preferred_username,
+        firstName: result.userData.given_name,
+        lastName: result.userData.family_name,
       };
 
       const order: Order = {
