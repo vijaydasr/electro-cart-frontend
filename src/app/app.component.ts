@@ -11,7 +11,7 @@ import {HeaderComponent} from "./shared/header/header.component";
   styleUrl: './app.component.css'
 })
 export class AppComponent implements OnInit {
-  title = 'microservices-shop-frontend';
+  title = 'electro-cart-frontend';
 
   private readonly oidcSecurityService = inject(OidcSecurityService);
 

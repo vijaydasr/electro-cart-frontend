@@ -14,16 +14,16 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have the 'microservices-shop-frontend' title`, () => {
+  it(`should have the 'electro-cart-frontend' title`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('microservices-shop-frontend');
+    expect(app.title).toEqual('electro-cart-frontend');
   });
 
   it('should render title', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, microservices-shop-frontend');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, electro-cart-frontend');
   });
 });
